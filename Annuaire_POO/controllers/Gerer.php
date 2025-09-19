@@ -1,0 +1,78 @@
+<?php
+
+class Gerer
+{
+    private $pdo;
+    public function __construct()
+    {
+        $this->pdo=PdoBridge::getPdoBridge();
+    }
+    public function accueil():void
+    {
+        $message="Ce site permet d'enregistrer les participants à une épreuve.";
+        include("views/v_accueil.php");
+    }
+    public function lister()
+    {
+        $les_membres=$this->pdo->getLesMembres();
+        require 'views/v_listemembres.php';
+    }
+    public function choisir():void
+    {
+        $les_membres = $this->pdo->getLesMembres();
+        require 'views/v_choisirmembre.php';
+    }
+   
+    public function modifier():void
+    {
+        $id=$_REQUEST['id'];
+        $unMembre=$this->pdo->getUnMembre($id);
+        $unMembre=$unMembre[0];
+        require "views/v_saisiemembre.php";
+    }
+
+    
+    public function creer(): void
+    {
+        $unMembre = ["id" => $this->pdo->getMaxId(), "nom" => "", "prenom" => ""];
+        require "views/v_saisiemembre.php";
+    }
+
+    
+    public function enregistrer(): void
+    {
+        $id = intval($_POST['id'] ?? 0);
+        $nom = trim($_POST['nom'] ?? "");
+        $prenom = trim($_POST['prenom'] ?? "");
+
+        if (isset($_POST['mode']) && $_POST['mode'] === 'create') {
+            $this->pdo->insertMembre($id, $nom, $prenom);
+            require "views/v_saisie_result.php";
+            return;
+        }
+
+        $this->pdo->updateMembre($id, $nom, $prenom);
+        require "views/v_saisie_result.php";
+    }
+
+    
+    public function supprimer(): void
+    {
+        $les_membres = $this->pdo->getLesMembres();
+        require 'views/v_supprimer.php';
+    }
+
+   
+    public function supprimerConfirme(): void
+    {
+        $id = intval($_POST['id'] ?? 0);
+        $this->pdo->deleteMembre($id);
+        require 'views/v_supprimer_result.php';
+    }
+    
+    public function error():void
+    {
+        $_SESSION["message_erreur"] = "Site en construction";
+        include("views/404.php");
+    }
+}
